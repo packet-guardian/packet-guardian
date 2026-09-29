@@ -1,0 +1,104 @@
+{{define "pageTitle"}}Report - DHCP Stats{{end}}
+
+{{define "css"}}
+{{template "render-css" dict "main" . "css" (list "reports/dhcp-pools")}}
+{{end}}
+
+{{define "content"}}
+<div class="content">
+    <h2>DHCP Pool Statistics</h2>
+
+    <h3>Legend</h3>
+    <dl>
+        <dt>Total</dt>
+        <dd>Number of leases available in a pool</dd>
+        <dt>Active</dt>
+        <dd>Number of leases currently in use</dd>
+        <dt>Claimed</dt>
+        <dd>Number of leases that have been assigned to a client, but are not currently in use</dd>
+        <dt>Abandoned</dt>
+        <dd>Number of leases that have been abandoned</dd>
+        <dt>Free</dt>
+        <dd>Number of previously used leases that are available for use</dd>
+        <dt>Unused</dt>
+        <dd>Number of leases that are not currently in use (unused = total - active - abandoned)</dd>
+    </dl>
+
+    <h3>Jump to Network</h3>
+    <form>
+        <select name="netname" onchange="window.location.href=this.value;">
+            <option value="">Select a network</option>
+            {{range $i, $name := .netnames}}
+            <option value="#{{$name}}">{{$name}}</option>
+            {{end}}
+        </select>
+    </form>
+
+    {{range $i, $name := .netnames}}
+    <h3><a id="{{$name}}">{{$name}}</a> (<a href="#">top</a>)</h3>
+    <h4>Registered</h4>
+    <table class="pool-list">
+        <thead>
+            <tr>
+                <th>Subnet</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Total</th>
+                <th>Active</th>
+                <th>Claimed</th>
+                <th>Abandoned</th>
+                <th>Free</th>
+                <th>Unused</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range (index $.stats $name).Reg}}
+            <tr>
+                <td>{{.Subnet}}</td>
+                <td>{{.Start}}</td>
+                <td>{{.End}}</td>
+                <td>{{.Total}}</td>
+                <td>{{.Active}}</td>
+                <td>{{.Claimed}}</td>
+                <td>{{.Abandoned}}</td>
+                <td>{{.Free}}</td>
+                <td>{{index $.unused .Start}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+
+    <h4>Unregistered</h4>
+    <table class="pool-list">
+        <thead>
+            <tr>
+                <th>Subnet</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Total</th>
+                <th>Active</th>
+                <th>Claimed</th>
+                <th>Abandoned</th>
+                <th>Free</th>
+                <th>Unused</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range (index $.stats $name).Unreg}}
+            <tr>
+                <td>{{.Subnet}}</td>
+                <td>{{.Start}}</td>
+                <td>{{.End}}</td>
+                <td>{{.Total}}</td>
+                <td>{{.Active}}</td>
+                <td>{{.Claimed}}</td>
+                <td>{{.Abandoned}}</td>
+                <td>{{.Free}}</td>
+                <td>{{index $.unused .Start}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{end}}
+</div>
+{{end}}

@@ -9,6 +9,7 @@
 
 .pool-list td {
     padding: 7px 10px;
+    text-align: center;
 }
 
 .pool-list th {
@@ -19,6 +20,10 @@
 
 .pool-list tbody tr:nth-child(even) {
     background-color: #b9b9b9;
+}
+
+dt {
+    font-weight: bold;
 }
 
 @media (min-width: 850px) {
