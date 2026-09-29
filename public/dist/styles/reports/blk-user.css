@@ -1,6 +1,5 @@
 table {
     border-collapse: collapse;
-    border: 1px black solid;
 }
 
 td,
@@ -13,6 +12,26 @@ th {
     margin-top: 2em;
 }
 
+.device-pager {
+    text-align: center;
+    display: flex;
+}
+
+.device-pager-top {
+    margin-bottom: 0.5rem;
+}
+
+.device-pager-bottom {
+    margin-top: 0.5rem;
+}
+
+.device-pager .pager-start-end {
+    flex-grow: 2;
+}
+
+.device-pager .pager-direction {
+    min-width: 5rem;
+}
 @media (min-width: 850px) {
     .content {
         width: 80%;

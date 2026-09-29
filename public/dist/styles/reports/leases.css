@@ -16,19 +16,25 @@
 }
 
 .lease-list td,
-.network-list td {
+.network-list td,
+.devices-list td,
+.report-table td {
     padding: 7px 10px;
 }
 
 .lease-list th,
-.network-list th {
+.network-list th,
+.devices-list th,
+.report-table th {
     padding: 10px 10px;
     background-color: #808080;
     color: white;
 }
 
 .lease-list tbody tr:nth-child(even),
-.network-list tbody tr:nth-child(even) {
+.network-list tbody tr:nth-child(even),
+.devices-list tbody tr:nth-child(even),
+.report-table tbody tr:nth-child(even) {
     background-color: #b9b9b9;
 }
 
@@ -67,7 +73,7 @@
 tbody a:not(.btn),
 tbody a:visited:not(.btn) {
     text-decoration: none;
-    color: #0097a7;
+    color: #007380;
 }
 
 tbody a:hover:not(.btn) {

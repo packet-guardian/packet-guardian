@@ -1,31 +1,62 @@
 {{define "pageTitle"}}Report - Private MAC Addresses{{end}}
 
 {{define "css"}}
-{{template "render-css" dict "main" . "css" (list "reports/blk-user")}}
+{{template "render-css" dict "main" . "css" (list "reports/leases")}}
 {{end}}
 
 {{define "content"}}
 <div class="content">
     <h2>Report - Private MAC Addresses</h2>
+
+    <div class="info">
+        <p>
+            <span class="label">Results:</span> {{.resultCnt}}
+        </p>
+
+        <p>
+            <a href="/admin/reports/private-devices?op=download-report" download="report.csv">Download Report</a>
+        </p>
+    </div>
+
+    <div class="device-pager device-pager-top">
+        <span class="pager-direction">
+        {{if ne .page 1}}
+        <a href="/admin/reports/private-devices?page={{sub1 .page}}">&lt; Prev</a>
+        {{end}}
+        </span>
+
+        <span class="pager-start-end">{{.pageStart}} - {{.pageEnd}}</span>
+
+        <span class="pager-direction">
+        {{if .hasNextPage}}
+        <a href="/admin/reports/private-devices?page={{plus1 .page}}">Next &gt;</a>
+        {{end}}
+        </span>
+    </div>
+
     <div class="report">
-        <table>
-            <tr>
-                <th>MAC Address</th>
-                <th>Username</th>
-            </tr>
-            {{if eq (len .devices) 0}}
-            <tr>
-                <td>No devices blocked</td>
-                <td>&nbsp;</td>
-            </tr>
-            {{else}}
-            {{range .devices}}
-            <tr>
-                <td><a href="/admin/manage/device/{{urlquery .MAC}}">{{.MAC}}</a></td>
-                <td><a href="/admin/manage/user/{{.Username}}">{{.Username}}</a></td>
-            </tr>
-            {{end}}
-            {{end}}
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>MAC Address</th>
+                    <th>Username</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{if eq (len .devices) 0}}
+                <tr>
+                    <td>No devices blocked</td>
+                    <td>&nbsp;</td>
+                </tr>
+                {{else}}
+                {{range .devices}}
+                <tr>
+                    <td><a href="/admin/manage/device/{{urlquery .MAC}}">{{.MAC}}</a></td>
+                    <td><a href="/admin/manage/user/{{.Username}}">{{.Username}}</a></td>
+                </tr>
+                {{end}}
+                {{end}}
+            </tbody>
         </table>
     </div>
 </div>
