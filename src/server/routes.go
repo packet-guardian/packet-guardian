@@ -24,8 +24,8 @@ import (
 	"github.com/packet-guardian/packet-guardian/src/controllers"
 	"github.com/packet-guardian/packet-guardian/src/controllers/api"
 	"github.com/packet-guardian/packet-guardian/src/models"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
 	mid "github.com/packet-guardian/packet-guardian/src/server/middleware"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 func LoadRoutes(e *common.Environment, stores stores.StoreCollection) http.Handler {
@@ -67,6 +67,9 @@ func LoadRoutes(e *common.Environment, stores stores.StoreCollection) http.Handl
 	r.Handler("POST", "/register/guest/verify", midStack(e, stores, mid.CheckGuestReg(
 		http.HandlerFunc(guestController.VerificationHandler), e, stores.Leases)))
 
+	r.Handler("GET", "/nac/*a", midStack(e, stores, nacRouter(e, stores)))
+	r.Handler("POST", "/nac/*a", midStack(e, stores, nacRouter(e, stores)))
+
 	r.Handler("GET", "/admin/*a", midStack(e, stores, adminRouter(e, stores)))
 	r.Handler("POST", "/admin/*a", midStack(e, stores, adminRouter(e, stores)))
 
@@ -85,6 +88,7 @@ func LoadRoutes(e *common.Environment, stores stores.StoreCollection) http.Handl
 		r.HandlerFunc("GET", "/dev/reload-templates", func(w http.ResponseWriter, r *http.Request) {
 			e.Log.Debug("Reloading templates")
 			e.Views.Reload()
+			w.Write([]byte("Templates reloaded!"))
 		})
 	}
 
@@ -155,6 +159,24 @@ func adminRouter(e *common.Environment, stores stores.StoreCollection) http.Hand
 
 	h := mid.CheckAdmin(r)
 	h = mid.CheckAuth(h)
+	return h
+}
+
+func nacRouter(e *common.Environment, stores stores.StoreCollection) http.Handler {
+	r := httprouter.New()
+	r.NotFound = http.HandlerFunc(notFoundHandler)
+
+	nacController := controllers.NewNACController(e, stores)
+	r.POST("/nac/preauth", nacController.ProcessPreAuth)
+	r.POST("/nac/auth", nacController.ProcessAuth)
+	r.POST("/nac/postauth", nacController.ProcessPostAuth)
+	r.POST("/nac/acct", nacController.ProcessAcct)
+
+	r.GET("/nac/",
+		mid.CheckPermissions(nacController.Dashboard,
+			mid.PermsCanAny(models.ViewNAC)))
+
+	h := mid.CheckAuth(r)
 	return h
 }
 

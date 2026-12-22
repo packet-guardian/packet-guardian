@@ -15,6 +15,10 @@
         <a href="/admin/users">Users</a>
         {{end}}
 
+        {{if (userCan .sessionUser "ViewNAC")}}
+        <a href="/nac">NAC</a>
+        {{end}}
+
         <a href="/admin/import-export">Import</a>
     </nav>
 

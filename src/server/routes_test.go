@@ -13,7 +13,7 @@ import (
 	"github.com/packet-guardian/dhcp-lib"
 	"github.com/packet-guardian/packet-guardian/src/common"
 	"github.com/packet-guardian/packet-guardian/src/models"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 func TestRootHandlerLoggedInNormal(t *testing.T) {

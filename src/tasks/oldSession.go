@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/packet-guardian/packet-guardian/src/common"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 var sessionExpiration = time.Duration(-24) * time.Hour

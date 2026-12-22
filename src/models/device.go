@@ -53,10 +53,11 @@ type Device struct {
 	DateRegistered time.Time        `json:"-"`
 	UserAgent      string           `json:"-"`
 	blacklist      BlacklistItem
-	LastSeen       time.Time      `json:"-"`
-	Leases         []LeaseHistory `json:"-"`
-	Flagged        bool           `json:"flagged"`
-	Notes          string         `json:"notes"`
+	LastSeen       time.Time         `json:"-"`
+	Leases         []LeaseHistory    `json:"-"`
+	Flagged        bool              `json:"flagged"`
+	Notes          string            `json:"notes"`
+	Tags           map[string]string `json:"tags"`
 }
 
 func NewDevice(s DeviceStore, l LeaseStore, b BlacklistItem) *Device {

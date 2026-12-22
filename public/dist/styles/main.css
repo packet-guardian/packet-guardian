@@ -264,3 +264,12 @@ thead tr {
     text-decoration: underline;
     cursor: pointer;
 }
+
+.hlabel {
+    display: inline-block;
+    margin: 0.25em 0;
+}
+
+.stat-block {
+    margin-left: 2em;
+}

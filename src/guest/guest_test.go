@@ -7,7 +7,7 @@ import (
 
 	"github.com/packet-guardian/dhcp-lib"
 	"github.com/packet-guardian/packet-guardian/src/common"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 // TestGuestRegister tests the RegisterDevice function for guests.

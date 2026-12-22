@@ -2,7 +2,9 @@ package stores
 
 import (
 	"bytes"
+	"maps"
 	"net"
+	"slices"
 
 	"github.com/packet-guardian/dhcp-lib"
 	"github.com/packet-guardian/packet-guardian/src/common"
@@ -56,7 +58,7 @@ func (s *TestLeaseStore) SearchLeases(where string, vals ...interface{}) ([]*dhc
 func (s *TestLeaseStore) GetLatestLease(mac net.HardwareAddr) models.LeaseHistory { return nil }
 
 type TestUserStore struct {
-	Users []*models.User
+	Users map[string]*models.User
 }
 
 func (s *TestUserStore) GetUserByUsername(username string) (*models.User, error) {
@@ -69,7 +71,7 @@ func (s *TestUserStore) GetUserByUsername(username string) (*models.User, error)
 }
 
 func (s *TestUserStore) GetAllUsers() ([]*models.User, error) {
-	return s.Users, nil
+	return slices.Collect(maps.Values(s.Users)), nil
 }
 
 func (s *TestUserStore) SearchUsersByField(field, pattern string) ([]*models.User, error) {

@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 
 	"github.com/go-sql-driver/mysql" // MySQL driver
 	"github.com/lfkeitel/verbose/v4"
@@ -33,12 +33,17 @@ func newmySQLDBInit() *mySQLDB {
 	m := &mySQLDB{}
 
 	m.createFuncs = map[string]func(*common.DatabaseAccessor) error{
-		"blacklist":        m.createBlacklistTable,
-		"device":           m.createDeviceTable,
-		"lease":            m.createLeaseTable,
-		"settings":         m.createSettingTable,
-		"user":             m.createUserTable,
-		"account_delegate": m.createDelegateTable,
+		"blacklist":         m.createBlacklistTable,
+		"device":            m.createDeviceTable,
+		"lease":             m.createLeaseTable,
+		"settings":          m.createSettingTable,
+		"user":              m.createUserTable,
+		"account_delegate":  m.createDelegateTable,
+		"nac_policy":        m.createNacPolicyTable,
+		"nac_policy_action": m.createNacPolicyActionTable,
+		"nac_ruleset":       m.createNacRulesetTable,
+		"nac_rule":          m.createNacRuleTable,
+		"nac_rule_cond":     m.createNacRuleCondTable,
 	}
 
 	m.migrateFuncs = []migrateFunc{
@@ -96,7 +101,7 @@ func (m *mySQLDB) createTables(d *common.DatabaseAccessor) error {
 	defer rows.Close()
 
 	tables := make(map[string]bool)
-	for _, table := range common.DatabaseTableNames {
+	for _, table := range DatabaseTableNames {
 		tables[table] = false
 	}
 
@@ -233,7 +238,10 @@ func (m *mySQLDB) createSettingTable(d *common.DatabaseAccessor) error {
 		return err
 	}
 
-	_, err := d.DB.Exec(`INSERT INTO "settings" ("id", "value") VALUES ('db_version', ?)`, DBVersion)
+	_, err := d.DB.Exec(`INSERT INTO "settings"
+			("id", "value") VALUES
+			('db_version', ?),
+			('nac_enabled', 'false')`, DBVersion)
 	return err
 }
 
@@ -276,6 +284,71 @@ func (m *mySQLDB) createDelegateTable(d *common.DatabaseAccessor) error {
 		"permissions" CHAR(2) NOT NULL DEFAULT 0,
 		CONSTRAINT user_delegates UNIQUE ("user_id", "delegate")
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8;`
+
+	_, err := d.DB.Exec(sql)
+	return err
+}
+
+func (m *mySQLDB) createNacPolicyTable(d *common.DatabaseAccessor) error {
+	sql := `CREATE TABLE "nac_policy" (
+    	"id" INTEGER PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    	"name" VARCHAR(255) NOT NULL UNIQUE
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;`
+
+	_, err := d.DB.Exec(sql)
+	return err
+}
+
+func (m *mySQLDB) createNacPolicyActionTable(d *common.DatabaseAccessor) error {
+	sql := `CREATE TABLE "nac_policy_action" (
+	    "policy_id" INTEGER NOT NULL,
+	    "order" INTEGER NOT NULL,
+	    "attr" VARCHAR(255) NOT NULL,
+	    "value" VARCHAR(255) NOT NULL,
+		PRIMARY KEY ("policy_id", "order"),
+	    CONSTRAINT "fk_policy" FOREIGN KEY (policy_id) REFERENCES nac_policy(id) ON DELETE CASCADE ON UPDATE RESTRICT
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;`
+
+	_, err := d.DB.Exec(sql)
+	return err
+}
+
+func (m *mySQLDB) createNacRulesetTable(d *common.DatabaseAccessor) error {
+	sql := `CREATE TABLE "nac_ruleset" (
+	    "id" INTEGER PRIMARY KEY AUTO_INCREMENT NOT NULL,
+	    "name" VARCHAR(255) NOT NULL UNIQUE
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;`
+
+	_, err := d.DB.Exec(sql)
+	return err
+}
+
+func (m *mySQLDB) createNacRuleTable(d *common.DatabaseAccessor) error {
+	sql := `CREATE TABLE "nac_rule" (
+		"id" INTEGER PRIMARY KEY AUTO_INCREMENT NOT NULL,
+	    "ruleset_id" INTEGER NOT NULL,
+	    "order" INTEGER NOT NULL,
+	    "all" TINYINT DEFAULT 1,
+	    "accept" TINYINT DEFAULT 1,
+	    "policy_id" INTEGER DEFAULT 0,
+		UNIQUE KEY "uk_ruleorder" ("ruleset_id", "order"),
+	    CONSTRAINT "fk_ruleset" FOREIGN KEY (ruleset_id) REFERENCES nac_ruleset(id) ON DELETE CASCADE ON UPDATE RESTRICT
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;`
+
+	_, err := d.DB.Exec(sql)
+	return err
+}
+
+func (m *mySQLDB) createNacRuleCondTable(d *common.DatabaseAccessor) error {
+	sql := `CREATE TABLE "nac_rule_cond" (
+	    "rule_id" INTEGER NOT NULL,
+	    "order" INTEGER NOT NULL,
+	    "lh" VARCHAR(255) NOT NULL,
+	    "rh" VARCHAR(255) NOT NULL,
+	    "op" VARCHAR(10) NOT NULL,
+		PRIMARY KEY ("rule_id", "order"),
+	    CONSTRAINT "fk_rule" FOREIGN KEY ("rule_id") REFERENCES "nac_rule" ("id") ON DELETE CASCADE ON UPDATE RESTRICT
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1;`
 
 	_, err := d.DB.Exec(sql)
 	return err

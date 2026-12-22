@@ -14,7 +14,7 @@ import (
 	"github.com/packet-guardian/dhcp-lib"
 	"github.com/packet-guardian/packet-guardian/src/common"
 	"github.com/packet-guardian/packet-guardian/src/models"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 func editDescriptionTestSetup(duser, user string, perms models.Permission) (*Device, httprouter.Params, *models.Device, *http.Request) {
@@ -416,7 +416,7 @@ func TestRegistrationHandler(t *testing.T) {
 	}
 }
 
-/// Delete Device Tests
+// / Delete Device Tests
 func deleteDeviceTestSetup(sessionUser *registerTestUser, otherUsers []*registerTestUser) (*Device, *stores.TestDeviceStore, *http.Request) {
 	e := common.NewTestEnvironment()
 	e.Config.Registration.AllowManualRegistrations = true

@@ -1,0 +1,29 @@
+{{define "pageTitle"}}NAC - Dashboard{{end}}
+
+{{define "css"}}
+{{template "render-css" dict "main" . "css" (list "nac-dashboard")}}
+{{end}}
+
+{{define "js"}}
+{{template "render-js" dict "main" . "js" (list "nac-dashboard")}}
+{{end}}
+
+{{define "content"}}
+<div class="admin-dash">
+    <h2>NAC Dashboard</h2>
+
+    <div class="controls">
+        <a class="btn" href="/nac/rulesets">Rule Sets</a>
+        <a class="btn" href="/nac/policies">Policies</a>
+        <a class="btn" href="/nac/settings">Settings</a>
+    </div>
+
+    <div class="stat-block">
+        <h3 class="hlabel">NAC Enabled:</h3> {{titleBool .nacEnabled}}<br>
+        <h3 class="hlabel">Current Connections:</h3> {{.currentConnections}}
+    </div>
+    <div class="nac-dashboard">
+
+    </div>
+</div>
+{{end}}

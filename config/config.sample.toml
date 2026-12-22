@@ -195,6 +195,13 @@ stripDomain = false
 ## Active Directory domain name
 # domainName = "example.com"
 
+## bindDN is the distinguished name of the user that will be used to bind to the LDAP server.
+# It must have permission to search the directory for users and groups.
+# bindDN = "CN=LDAP Bind User,OU=Users,DC=example,DC=com"
+
+## bindPassword is the password for the bindDN user.
+# bindPassword = "password"
+
 ## Currently on the first server in the list is used
 # server = "127.0.0.1" # Default 127.0.0.1
 # port = 389 # Default 389

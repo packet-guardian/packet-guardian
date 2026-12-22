@@ -115,15 +115,56 @@ type DatabaseAccessor struct {
 	Driver string
 }
 
+type AppSetting string
+
+const (
+	DBVersion          AppSetting = "db_version"
+	NACEnabled         AppSetting = "nac_enabled"
+	NACPreAuthRuleSet  AppSetting = "nac_preauth_ruleset"
+	NACAuthRuleSet     AppSetting = "nac_auth_ruleset"
+	NACPostAuthRuleSet AppSetting = "nac_postauth_ruleset"
+)
+
 // SchemaVersion queries the database and returns the current version.
 func (d *DatabaseAccessor) SchemaVersion() int {
 	var currDBVer int
 	verRow := d.DB.QueryRow(`SELECT "value" FROM "settings" WHERE "id" = 'db_version'`)
-	if verRow == nil {
-		return 0
-	}
 	verRow.Scan(&currDBVer)
 	return currDBVer
+}
+
+func (d *DatabaseAccessor) GetSetting(name AppSetting) (string, error) {
+	var value string
+	row := d.DB.QueryRow(`SELECT "value" FROM "settings" WHERE "id" = ?`, name)
+
+	err := row.Scan(&value)
+	if err == sql.ErrNoRows {
+		return "", nil
+	}
+
+	if err != nil {
+		return "", err
+	}
+
+	return value, nil
+}
+
+func (d *DatabaseAccessor) GetSettingOrDefault(name AppSetting, def string) (string, error) {
+	v, err := d.GetSetting(name)
+	if err != nil {
+		return "", err
+	}
+
+	if v != "" {
+		return v, nil
+	}
+
+	return def, d.SetSetting(name, def)
+}
+
+func (d *DatabaseAccessor) SetSetting(name AppSetting, value string) error {
+	_, err := d.DB.Query(`UPDATE "settings" SET "value" = ? WHERE "id" = ?`, value, name)
+	return err
 }
 
 // SystemInitFunc is a function to be run at the start of the application.

@@ -11,7 +11,7 @@ import (
 	"github.com/lfkeitel/verbose/v4"
 	radius "github.com/oec/goradius"
 	"github.com/packet-guardian/packet-guardian/src/common"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 func init() {

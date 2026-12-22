@@ -14,6 +14,21 @@ import (
 
 const DBVersion = 6
 
+var DatabaseTableNames = []string{
+	"blacklist",
+	"device",
+	"lease",
+	"lease_history",
+	"sessions",
+	"settings",
+	"user",
+	"nac_policy",
+	"nac_policy_action",
+	"nac_ruleset",
+	"nac_rule",
+	"nac_rule_cond",
+}
+
 type dbInit interface {
 	init(*common.DatabaseAccessor, *common.Config) error
 }

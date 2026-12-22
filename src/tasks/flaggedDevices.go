@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/packet-guardian/packet-guardian/src/common"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 
 	"gopkg.in/mail.v2"
 )

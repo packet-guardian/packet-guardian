@@ -116,6 +116,8 @@ type Config struct {
 			InsecureSkipVerify bool
 			SkipTLS            bool
 			DomainName         string
+			BindDN             string
+			BindPassword       string
 		}
 		Radius struct {
 			Servers []string

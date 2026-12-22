@@ -14,7 +14,7 @@ import (
 	"github.com/lfkeitel/verbose/v4"
 	"github.com/packet-guardian/packet-guardian/src/common"
 	"github.com/packet-guardian/packet-guardian/src/models"
-	"github.com/packet-guardian/packet-guardian/src/models/stores"
+	"github.com/packet-guardian/packet-guardian/src/stores"
 )
 
 type dayAnchor int
@@ -73,14 +73,14 @@ func (u *UserController) SaveUserHandler(w http.ResponseWriter, r *http.Request,
 		return
 	}
 
-	if !common.StringInSlice(uiGroup, []string{"default", "admin", "helpdesk", "readonly"}) {
-		common.NewAPIResponse("Unknown ui group", nil).WriteResponse(w, http.StatusBadRequest)
+	if !common.StringInSlice(uiGroup, []string{"default", "admin", "helpdesk", "readonly", "secanalyst"}) {
+		common.NewAPIResponse("Unknown UI group", nil).WriteResponse(w, http.StatusBadRequest)
 		return
 	}
 	user.UIGroup = uiGroup
 
 	if !common.StringInSlice(apiGroup, []string{"disable", "readonly-api", "readwrite-api"}) {
-		common.NewAPIResponse("Unknown api group", nil).WriteResponse(w, http.StatusBadRequest)
+		common.NewAPIResponse("Unknown API group", nil).WriteResponse(w, http.StatusBadRequest)
 		return
 	}
 	user.APIGroup = apiGroup

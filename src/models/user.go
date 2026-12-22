@@ -46,6 +46,7 @@ type User struct {
 	Delegates      map[string]Permission `json:"delegates"`
 	Notes          string                `json:"notes"`
 	DeviceCnt      int                   `json:"-"`
+	Tags           map[string]string     `json:"tags"`
 }
 
 // NewUser creates a new base user

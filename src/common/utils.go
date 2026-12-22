@@ -134,3 +134,10 @@ func StringSliceEqual(a, b []string) bool {
 
 	return true
 }
+
+func StringToBool(s string) bool {
+	if strings.ToLower(s) == "true" {
+		return true
+	}
+	return false
+}

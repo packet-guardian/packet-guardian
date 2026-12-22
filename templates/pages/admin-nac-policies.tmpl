@@ -1,0 +1,19 @@
+{{define "pageTitle"}}NAC - Policies{{end}}
+
+{{define "css"}}
+{{template "render-css" dict "main" . "css" (list "nac-dashboard")}}
+{{end}}
+
+{{define "js"}}
+{{template "render-js" dict "main" . "js" (list "nac-dashboard")}}
+{{end}}
+
+{{define "content"}}
+<div class="admin-dash">
+    <h2>NAC Policies</h2>
+
+    <div class="nac-dashboard">
+
+    </div>
+</div>
+{{end}}

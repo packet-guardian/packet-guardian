@@ -76,15 +76,29 @@ func (s *userStore) SearchUsersByField(field, pattern string) ([]*models.User, e
 }
 
 func (s *userStore) getUsersFromDatabase(where string, order string, values ...interface{}) ([]*models.User, error) {
-	sqlstmt := `SELECT u."id", u."username", u."password", u."device_limit", u."default_expiration",
-				u."expiration_type", u."can_manage", u."can_autoreg", u."valid_forever", u."valid_start",
-				u."valid_end", u."ui_group", u."api_group", u."allow_status_api", u."notes",
-				GROUP_CONCAT(d."delegate") AS delegate_names,
-				GROUP_CONCAT(d."permissions") AS delegate_permissions,
-				(SELECT COUNT(*) FROM "device" WHERE "username" = u."username") as device_count
-				FROM "user" AS u
-				LEFT JOIN account_delegate AS d
-				ON u."id" = d."user_id" ` + where + ` GROUP BY u."id" ` + order
+	sqlstmt := `SELECT
+			u."id",
+			u."username",
+			u."password",
+			u."device_limit",
+			u."default_expiration",
+			u."expiration_type",
+			u."can_manage",
+			u."can_autoreg",
+			u."valid_forever",
+			u."valid_start",
+			u."valid_end",
+			u."ui_group",
+			u."api_group",
+			u."allow_status_api",
+			u."notes",
+			GROUP_CONCAT(d."delegate") AS delegate_names,
+			GROUP_CONCAT(d."permissions") AS delegate_permissions,
+			(SELECT COUNT(*) FROM "device" WHERE "username" = u."username") as device_count
+		FROM
+			"user" AS u
+		LEFT JOIN account_delegate AS d
+			ON u."id" = d."user_id" ` + where + ` GROUP BY u."id" ` + order
 
 	rows, err := s.e.DB.Query(sqlstmt, values...)
 	if err != nil {

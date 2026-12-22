@@ -155,6 +155,7 @@
                 <select name="user-ui-group">
                     <option value="default">Default</option>
                     <option value="admin" {{if eq .user.UIGroup "admin"}}selected{{end}}>Administrator</option>
+                    <option value="secanalyst" {{if eq .user.UIGroup "secanalyst"}}selected{{end}}>Security Analyst</option>
                     <option value="helpdesk" {{if eq .user.UIGroup "helpdesk"}}selected{{end}}>Service Desk</option>
                     <option value="readonly" {{if eq .user.UIGroup "readonly"}}selected{{end}}>Readonly Admin</option>
                 </select>

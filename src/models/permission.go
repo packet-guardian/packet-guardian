@@ -51,11 +51,17 @@ const (
 
 	ViewDHCP
 	AdminDHCP
+
+	// NAC Control
+	ViewNAC
+	AdminNAC
 )
 
 const (
 	// AdminRights has all bits set to one meaning all permissions are given
 	AdminRights Permission = 1<<64 - 1
+	// Security Analyst, a restricted admin user who can view NAC
+	SecAnalystRights Permission = HelpDeskRights | ViewNAC
 	// HelpDeskRights represents a restricted admin user
 	HelpDeskRights Permission = ReadOnlyRights |
 		ViewUsers |
@@ -104,6 +110,8 @@ var permLookupMap = map[string]Permission{
 	"APIWrite":            APIWrite,
 	"ViewDHCP":            ViewDHCP,
 	"AdminDHCP":           AdminDHCP,
+	"ViewNAC":             ViewNAC,
+	"AdminNAC":            AdminNAC,
 }
 
 func StrToPermission(p string) Permission {
@@ -132,9 +140,10 @@ func (p Permission) Without(rm Permission) Permission {
 }
 
 var uiPermissions = map[string]Permission{
-	"admin":    AdminRights.Without(APIRead).Without(APIWrite),
-	"helpdesk": HelpDeskRights,
-	"readonly": ReadOnlyRights,
+	"admin":      AdminRights.Without(APIRead).Without(APIWrite),
+	"helpdesk":   HelpDeskRights,
+	"readonly":   ReadOnlyRights,
+	"secanalyst": SecAnalystRights,
 }
 
 var apiPermissions = map[string]Permission{
@@ -234,6 +243,12 @@ func (p Permission) String() string {
 	}
 	if p.Can(AdminDHCP) {
 		buf.WriteString("models.AdminDHCP\n")
+	}
+	if p.Can(ViewNAC) {
+		buf.WriteString("models.ViewNAC\n")
+	}
+	if p.Can(AdminNAC) {
+		buf.WriteString("models.AdminNAC\n")
 	}
 
 	return buf.String()

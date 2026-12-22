@@ -14,6 +14,8 @@ import (
 
 	"github.com/lfkeitel/verbose/v4"
 	"github.com/packet-guardian/packet-guardian/src/bindata"
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 )
 
 type DataFunc func(*http.Request) interface{}
@@ -94,7 +96,7 @@ func customTemplateFuncs() template.FuncMap {
 			return "False"
 		},
 		"title": func(s string) string {
-			return strings.Title(s)
+			return cases.Title(language.Und).String(s)
 		},
 		"isUsername": func(s string) bool {
 			return usernameRegex.Match([]byte(s))
